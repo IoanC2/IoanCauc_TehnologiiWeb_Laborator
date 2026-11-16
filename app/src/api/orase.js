@@ -1,17 +1,25 @@
-const API_URL = 'https://jsonplaceholder.typicode.com/users'
+const API_URL = 'http://localhost:3001'
 
-async function parseResponse(response) {
+export async function getOrase() {
+  const response = await fetch(`${API_URL}/orase`)
+
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`)
+    throw new Error(`Serverul a răspuns cu ${response.status}`)
   }
 
   return response.json()
 }
 
-export async function fetchUsers() {
-  return parseResponse(await fetch(API_URL))
-}
+export async function postOras(oras) {
+  const response = await fetch(`${API_URL}/orase`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(oras),
+  })
 
-export async function fetchUserById(id) {
-  return parseResponse(await fetch(`${API_URL}/${id}`))
+  if (!response.ok) {
+    throw new Error(`Serverul a răspuns cu ${response.status}`)
+  }
+
+  return response.json()
 }

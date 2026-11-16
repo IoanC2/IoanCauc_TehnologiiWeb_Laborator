@@ -1,42 +1,11 @@
-export function getOrase(list) {
-  return list.map(({ oras }) => oras)
-}
+export const getNevizitate = (list) => list.filter((d) => !d.vizitat)
 
-export function getNevizitate(list) {
-  return list.filter(({ vizitat }) => !vizitat)
-}
+export const totalZile = (list) => list.reduce((total, d) => total + d.zile, 0)
 
-export function totalZile(list) {
-  return list.reduce((total, { zile }) => total + zile, 0)
-}
+export const marcheazaVizitat = (list, id) =>
+  list.map((d) => (d.id === id ? { ...d, vizitat: !d.vizitat } : d))
 
-export function formatDestinatie({ oras, tara, zile, vizitat }) {
-  return `${vizitat ? '[x]' : '[ ]'} ${oras}, ${tara} (${zile} ${zile === 1 ? 'zi' : 'zile'})`
-}
+export const adaugaDestinatie = (list, destinatie) => [...list, destinatie]
 
-export function numarPeTara(list) {
-  return list.reduce((total, { tara }) => ({
-    ...total,
-    [tara]: (total[tara] ?? 0) + 1,
-  }), {})
-}
-
-export function sortDupaZile(list) {
-  return [...list].sort((a, b) => b.zile - a.zile)
-}
-
-export function marcheazaVizitat(list, id) {
-  return list.map((destinatie) => (
-    destinatie.id === id
-      ? { ...destinatie, vizitat: !destinatie.vizitat }
-      : destinatie
-  ))
-}
-
-export function adaugaDestinatie(list, destinatie) {
-  return [...list, destinatie]
-}
-
-export function stergeDestinatie(list, id) {
-  return list.filter((destinatie) => destinatie.id !== id)
-}
+export const nr = (n, cuvant) =>
+  (n % 100 >= 20 ? `${n} de ${cuvant}` : `${n} ${cuvant}`)

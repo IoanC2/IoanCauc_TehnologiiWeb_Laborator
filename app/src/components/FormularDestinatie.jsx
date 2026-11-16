@@ -1,54 +1,53 @@
 import { useState } from 'react'
+import { valideaza } from '../utils/validare.js'
 
-export default function FormularDestinatie({ onAdd }) {
-  const [oras, setOras] = useState('')
-  const [tara, setTara] = useState('')
-  const [zile, setZile] = useState('')
+export default function FormularDestinatie({ onAdd, seTrimite }) {
+  const [valori, setValori] = useState({ oras: '', tara: '', zile: '' })
+  const [erori, setErori] = useState({})
 
-  function handleSubmit(event) {
+  function handleChange(event) {
+    const { name, value } = event.target
+    setValori((curent) => ({ ...curent, [name]: value }))
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault()
+    const eroriNoi = valideaza(valori)
+    setErori(eroriNoi)
+    if (Object.keys(eroriNoi).length > 0) return
 
-    if (!oras.trim() || !tara.trim()) {
-      return
+    try {
+      await onAdd({
+        oras: valori.oras.trim(),
+        tara: valori.tara.trim(),
+        zile: Number(valori.zile),
+        vizitat: false,
+      })
+      setValori({ oras: '', tara: '', zile: '' })
+    } catch (error) {
+      setErori({ formular: error.message })
     }
-
-    onAdd({
-      id: crypto.randomUUID(),
-      oras: oras.trim(),
-      tara: tara.trim(),
-      zile: Number(zile),
-      vizitat: false,
-    })
-    setOras('')
-    setTara('')
-    setZile('')
   }
 
   return (
-    <form className="formular" onSubmit={handleSubmit}>
-      <input
-        type="text"
-        value={oras}
-        onChange={(event) => setOras(event.target.value)}
-        placeholder="Oraș"
-        aria-label="Oraș"
-      />
-      <input
-        type="text"
-        value={tara}
-        onChange={(event) => setTara(event.target.value)}
-        placeholder="Țară"
-        aria-label="Țară"
-      />
-      <input
-        type="number"
-        min="1"
-        value={zile}
-        onChange={(event) => setZile(event.target.value)}
-        placeholder="Zile"
-        aria-label="Număr de zile"
-      />
-      <button type="submit">Adaugă</button>
+    <form className="formular" onSubmit={handleSubmit} noValidate>
+      {['oras', 'tara', 'zile'].map((camp) => (
+        <div className="camp" key={camp}>
+          <input
+            type={camp === 'zile' ? 'number' : 'text'}
+            name={camp}
+            value={valori[camp]}
+            onChange={handleChange}
+            className={erori[camp] ? 'invalid' : ''}
+            placeholder={camp === 'oras' ? 'Oraș' : camp === 'tara' ? 'Țară' : 'Zile'}
+          />
+          {erori[camp] && <p className="eroare-camp">{erori[camp]}</p>}
+        </div>
+      ))}
+      <button type="submit" disabled={seTrimite}>
+        {seTrimite ? 'Se trimite...' : 'Adaugă'}
+      </button>
+      {erori.formular && <p className="eroare-camp">{erori.formular}</p>}
     </form>
   )
 }
