@@ -18,4 +18,9 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    // Backendul ruleaza in Node, nu in browser: process exista acolo.
+    files: ['server/**/*.js'],
+    languageOptions: { globals: globals.node },
+  },
 ])

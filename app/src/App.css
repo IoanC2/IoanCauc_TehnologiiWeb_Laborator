@@ -210,3 +210,7 @@ button:disabled {
     width: 100%;
   }
 }
+
+.panou input.panou-tara {
+  width: 130px;
+}

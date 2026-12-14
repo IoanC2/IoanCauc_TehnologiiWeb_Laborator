@@ -2,13 +2,11 @@ import { useEffect, useState } from 'react'
 import { deleteDestinatie, getDestinatii, patchVizitat, postDestinatie } from './api/destinatii.js'
 import { getNevizitate, totalZile } from './utils/destinatii.js'
 import Cautare from './components/Cautare.jsx'
+import PanouStatistici from './components/PanouStatistici.jsx'
 import FormularDestinatie from './components/FormularDestinatie.jsx'
 import ListaDestinatii from './components/ListaDestinatii.jsx'
 import Rezumat from './components/Rezumat.jsx'
 import './App.css'
-
-// Exercitiul 5: paginarea ramane pornita; pe cele sase destinatii arata „pagina 1 din 1”.
-const PAGINARE_ACTIVA = true
 
 export default function App() {
   const [destinatii, setDestinatii] = useState([])
@@ -16,17 +14,13 @@ export default function App() {
   const [eroare, setEroare] = useState(null)
   const [seTrimite, setSeTrimite] = useState(false)
   const [cautare, setCautare] = useState('')
-  const [pagina, setPagina] = useState(1)
-  const [totalPagini, setTotalPagini] = useState(1)
 
   useEffect(() => {
     async function incarca() {
       setIncarcare(true)
       setEroare(null)
       try {
-        const rezultat = await getDestinatii(PAGINARE_ACTIVA ? pagina : undefined)
-        setDestinatii(rezultat.data)
-        setTotalPagini(rezultat.pages)
+        setDestinatii(await getDestinatii())
       } catch (error) {
         setEroare(error.message)
       } finally {
@@ -35,7 +29,7 @@ export default function App() {
     }
 
     incarca()
-  }, [pagina])
+  }, [])
 
   async function handleToggle(id) {
     const destinatie = destinatii.find((d) => d.id === id)
@@ -116,26 +110,8 @@ export default function App() {
       />
       <FormularDestinatie onAdd={handleAdd} seTrimite={seTrimite} />
       <Cautare valoare={cautare} onChange={setCautare} />
+      <PanouStatistici />
       {continut}
-      {PAGINARE_ACTIVA && (
-        <nav className="paginare" aria-label="Paginarea destinațiilor">
-          <button
-            type="button"
-            disabled={pagina === 1}
-            onClick={() => setPagina((curenta) => curenta - 1)}
-          >
-            Înapoi
-          </button>
-          <span>pagina {pagina} din {totalPagini}</span>
-          <button
-            type="button"
-            disabled={pagina === totalPagini}
-            onClick={() => setPagina((curenta) => curenta + 1)}
-          >
-            Înainte
-          </button>
-        </nav>
-      )}
     </main>
   )
 }
